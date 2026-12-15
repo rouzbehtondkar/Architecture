@@ -1,10 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- تنظیمات ساخت کتابخانه Application. -->
   <PropertyGroup>
+    <!-- پروژه با دات‌نت ۱۰ ساخته می‌شود. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- بررسی نوع‌های قابل تهی بودن فعال است. -->
     <Nullable>enable</Nullable>
+    <!-- فضای نام‌های پرکاربرد به صورت خودکار اضافه می‌شوند. -->
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Application برای شناخت موجودیت‌ها و قوانین اصلی به Domain ارجاع می‌دهد. -->
     <ProjectReference Include="../ShopArchitecture.Domain/ShopArchitecture.Domain.csproj" />
   </ItemGroup>
 </Project>
