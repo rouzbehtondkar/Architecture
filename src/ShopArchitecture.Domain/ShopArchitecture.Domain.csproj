@@ -1,7 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- تنظیمات اصلی پروژه Domain؛ این پروژه کتابخانه‌ای است و برنامه وب نیست. -->
   <PropertyGroup>
+    <!-- نسخه چارچوب دات‌نت مورد استفاده پروژه. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- فعال بودن بررسی نوع‌های قابل تهی بودن برای کاهش خطاهای null. -->
     <Nullable>enable</Nullable>
+    <!-- فضای نام‌های رایج دات‌نت به صورت خودکار در دسترس قرار می‌گیرند. -->
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 </Project>
