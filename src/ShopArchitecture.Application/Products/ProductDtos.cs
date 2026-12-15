@@ -14,6 +14,10 @@ public sealed record UpdateProductRequest(
     decimal Price,        // قیمت جدید محصول.
     int Stock);           // موجودی جدید محصول.
 
+// این مدل تعداد واحدهایی را مشخص می‌کند که باید به موجودی اضافه یا از آن کم شوند.
+public sealed record AdjustStockRequest(
+    int Quantity);        // تعداد واحد موردنظر برای تغییر موجودی.
+
 // این مدل شکل اطلاعاتی را مشخص می‌کند که پس از عملیات به کاربر برمی‌گردانیم.
 public sealed record ProductResponse(
     Guid Id,              // شناسه یکتای محصول.
