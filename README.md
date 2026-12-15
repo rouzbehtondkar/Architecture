@@ -12,8 +12,8 @@
 - ذخیره‌سازی در SQL Server با EF Core
 
 ## مسیرهای مدیریت موجودی
-- `POST /api/products/{id}/inventory/increase`: افزایش موجودی محصول.
-- `POST /api/products/{id}/inventory/decrease`: کاهش موجودی محصول.
+- `POST /api/products/{productId}/inventory/increase`: افزایش موجودی محصول.
+- `POST /api/products/{productId}/inventory/decrease`: کاهش موجودی محصول.
 
 بدنه هر دو درخواست باید شامل تعداد واحدها باشد:
 
@@ -28,10 +28,15 @@
 برای تغییر موجودی از مسیرهای اختصاصی بالا استفاده می‌شود؛ درخواست ویرایش محصول فقط نام، توضیحات و قیمت را تغییر می‌دهد.
 
 ## ساختار
-- `src/ShopArchitecture.Domain`: موجودیت‌ها و قوانین اصلی کسب‌وکار
-- `src/ShopArchitecture.Application`: سناریوهای کاربردی و قراردادهای موردنیاز
-- `src/ShopArchitecture.Infrastructure`: پیاده‌سازی دسترسی به داده با EF Core
-- `src/ShopArchitecture.Presentation`: API و نقطه ورود برنامه
+- `src/ShopArchitecture.Domain`: موجودیت‌ها و قوانین اصلی کسب‌وکار؛ از جمله قوانین موجودی در موجودیت `Product`.
+- `src/ShopArchitecture.Application/Products`: سناریوها و قراردادهای مربوط به مدیریت محصول.
+- `src/ShopArchitecture.Application/Inventory`: سناریوها، قراردادها و مدل‌های مربوط به مدیریت موجودی.
+- `src/ShopArchitecture.Infrastructure`: پیاده‌سازی دسترسی به داده با EF Core.
+- `src/ShopArchitecture.Presentation/Controllers/ProductsController.cs`: مسیرهای HTTP مربوط به محصول.
+- `src/ShopArchitecture.Presentation/Controllers/InventoryController.cs`: مسیرهای HTTP مربوط به موجودی.
+
+## سازمان‌دهی بر اساس قابلیت
+قابلیت‌های محصولات و موجودی در Application و Presentation از هم جدا شده‌اند تا با اضافه شدن قابلیت‌های جدید، فایل‌های محصولات بیش از حد بزرگ و شلوغ نشوند. با این حال، موجودی همچنان ویژگی خود محصول است؛ بنابراین قوانین جلوگیری از موجودی منفی و افزایش نامعتبر داخل موجودیت Domain یعنی `Product` باقی مانده‌اند.
 
 ## قانون وابستگی
 Domain مستقل است. Application به Domain وابسته است. Infrastructure قراردادهای Application را پیاده‌سازی می‌کند. Presentation درخواست HTTP را دریافت می‌کند و وابستگی‌ها را در نقطه ورود برنامه به هم متصل می‌کند.
