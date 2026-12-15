@@ -1,3 +1,4 @@
+using ShopArchitecture.Application.Inventory; // برای معرفی قرارداد سرویس مدیریت موجودی.
 using ShopArchitecture.Application.Products; // برای معرفی قرارداد سرویس محصولات و پیاده‌سازی آن.
 using ShopArchitecture.Infrastructure; // برای ثبت سرویس‌های زیرساخت و اتصال دیتابیس.
 
@@ -9,6 +10,9 @@ builder.Services.AddControllers();
 
 // به سیستم تزریق وابستگی می‌گوییم هرجا IProductService خواسته شد ProductService بسازد.
 builder.Services.AddScoped<IProductService, ProductService>();
+
+// سرویس مستقل مدیریت موجودی را ثبت می‌کنیم.
+builder.Services.AddScoped<IInventoryService, InventoryService>();
 
 // تنظیمات SQL Server و پیاده‌سازی Repository را از لایه زیرساخت ثبت می‌کنیم.
 builder.Services.AddInfrastructure(builder.Configuration);
