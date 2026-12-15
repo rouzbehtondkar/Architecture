@@ -1,21 +1,24 @@
 namespace ShopArchitecture.Application.Products;
 
+// این مدل اطلاعاتی است که کاربر برای ساخت محصول به API می‌فرستد.
 public sealed record CreateProductRequest(
-    string Name,
-    string? Description,
-    decimal Price,
-    int Stock);
+    string Name,          // نام محصولی که باید ثبت شود.
+    string? Description,  // توضیحات اختیاری محصول.
+    decimal Price,        // قیمت محصول.
+    int Stock);           // تعداد موجودی محصول.
 
+// این مدل اطلاعاتی است که کاربر برای ویرایش محصول ارسال می‌کند.
 public sealed record UpdateProductRequest(
-    string Name,
-    string? Description,
-    decimal Price,
-    int Stock);
+    string Name,          // نام جدید محصول.
+    string? Description,  // توضیحات جدید محصول.
+    decimal Price,        // قیمت جدید محصول.
+    int Stock);           // موجودی جدید محصول.
 
+// این مدل شکل اطلاعاتی را مشخص می‌کند که پس از عملیات به کاربر برمی‌گردانیم.
 public sealed record ProductResponse(
-    Guid Id,
-    string Name,
-    string? Description,
-    decimal Price,
-    int Stock,
-    DateTime CreatedAtUtc);
+    Guid Id,              // شناسه یکتای محصول.
+    string Name,          // نام محصول.
+    string? Description,  // توضیحات محصول.
+    decimal Price,        // قیمت محصول.
+    int Stock,            // موجودی محصول.
+    DateTime CreatedAtUtc); // زمان ایجاد محصول.
