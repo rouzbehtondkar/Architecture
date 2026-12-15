@@ -1,56 +1,98 @@
 namespace ShopArchitecture.Domain.Entities;
 
+// این کلاس، محصول را در دنیای کسب‌وکار ما نمایش می‌دهد.
 public sealed class Product
 {
+    // این سازنده فقط برای ابزارهایی مثل EF Core است تا بتوانند محصول را از دیتابیس بازسازی کنند.
     private Product() { }
 
+    // شناسه یکتای هر محصول؛ مقدار آن هنگام ساخت محصول تولید می‌شود.
     public Guid Id { get; private set; }
+
+    // نام محصول؛ فقط خود کلاس اجازه تغییر آن را دارد.
     public string Name { get; private set; } = string.Empty;
+
+    // توضیحات محصول؛ چون اختیاری است می‌تواند مقدار خالی داشته باشد.
     public string? Description { get; private set; }
+
+    // قیمت محصول؛ decimal برای نگهداری دقیق‌تر مقادیر مالی مناسب است.
     public decimal Price { get; private set; }
+
+    // تعداد موجودی محصول در انبار.
     public int Stock { get; private set; }
+
+    // زمان ایجاد محصول بر اساس ساعت هماهنگ جهانی ذخیره می‌شود.
     public DateTime CreatedAtUtc { get; private set; }
 
+    // این روش تنها مسیر عمومی ساخت محصول است تا قوانین قبل از ایجاد بررسی شوند.
     public static Product Create(string name, string? description, decimal price, int stock)
     {
+        // قبل از ساخت محصول، نام و قیمت و موجودی را بررسی می‌کنیم.
         Validate(name, price, stock);
 
+        // اگر اطلاعات معتبر بود، نمونه جدید محصول را می‌سازیم.
         return new Product
         {
+            // برای محصول یک شناسه یکتا تولید می‌کنیم.
             Id = Guid.NewGuid(),
+
+            // فاصله‌های ابتدا و انتهای نام را حذف می‌کنیم.
             Name = name.Trim(),
+
+            // توضیحات را مرتب می‌کنیم و اگر خالی بود null قرار می‌دهیم.
             Description = NormalizeDescription(description),
+
+            // قیمت معتبر را در محصول قرار می‌دهیم.
             Price = price,
+
+            // موجودی معتبر را در محصول قرار می‌دهیم.
             Stock = stock,
+
+            // زمان فعلی را با مبنای UTC ثبت می‌کنیم.
             CreatedAtUtc = DateTime.UtcNow
         };
     }
 
+    // این روش اطلاعات قابل ویرایش محصول را تغییر می‌دهد.
     public void Update(string name, string? description, decimal price, int stock)
     {
+        // قبل از تغییر اطلاعات هم باید همان قوانین رعایت شوند.
         Validate(name, price, stock);
 
+        // نام جدید را پس از حذف فاصله‌های اضافی ثبت می‌کنیم.
         Name = name.Trim();
+
+        // توضیحات جدید را یکدست می‌کنیم.
         Description = NormalizeDescription(description);
+
+        // قیمت جدید را جایگزین می‌کنیم.
         Price = price;
+
+        // موجودی جدید را جایگزین می‌کنیم.
         Stock = stock;
     }
 
+    // این بخش قوانین اصلی معتبر بودن محصول را نگهداری می‌کند.
     private static void Validate(string name, decimal price, int stock)
     {
+        // نام خالی یا فقط شامل فاصله قابل قبول نیست.
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("نام محصول الزامی است.");
 
+        // طول نام نباید از ۱۵۰ کاراکتر بیشتر شود.
         if (name.Trim().Length > 150)
             throw new ArgumentException("نام محصول نمی‌تواند بیشتر از ۱۵۰ کاراکتر باشد.");
 
+        // قیمت صفر یا منفی برای محصول مجاز نیست.
         if (price <= 0)
             throw new ArgumentException("قیمت محصول باید بیشتر از صفر باشد.");
 
+        // موجودی منفی معنی ندارد.
         if (stock < 0)
             throw new ArgumentException("موجودی نمی‌تواند منفی باشد.");
     }
 
+    // توضیحات خالی را به null تبدیل می‌کنیم و متن معتبر را مرتب می‌کنیم.
     private static string? NormalizeDescription(string? description) =>
         string.IsNullOrWhiteSpace(description) ? null : description.Trim();
 }
