@@ -91,6 +91,52 @@ public sealed class ProductService(IProductRepository repository) : IProductServ
         return true;
     }
 
+    // این متد سناریوی افزایش موجودی یک محصول را اجرا می‌کند.
+    public async Task<ProductResponse?> IncreaseStockAsync(
+        Guid id, // شناسه محصولی که باید موجودی آن افزایش یابد.
+        int quantity, // تعداد واحدهایی که باید اضافه شوند.
+        CancellationToken cancellationToken)
+    {
+        // ابتدا محصول را از مخزن دریافت می‌کنیم.
+        var product = await repository.GetByIdAsync(id, cancellationToken);
+
+        // اگر محصول پیدا نشد، نتیجه خالی برمی‌گردانیم.
+        if (product is null)
+            return null;
+
+        // قانون افزایش موجودی را در خود موجودیت محصول اجرا می‌کنیم.
+        product.IncreaseStock(quantity);
+
+        // موجودی جدید را در دیتابیس ذخیره می‌کنیم.
+        await repository.SaveChangesAsync(cancellationToken);
+
+        // اطلاعات به‌روز محصول را به شکل پاسخ برمی‌گردانیم.
+        return Map(product);
+    }
+
+    // این متد سناریوی کاهش موجودی یک محصول را اجرا می‌کند.
+    public async Task<ProductResponse?> DecreaseStockAsync(
+        Guid id, // شناسه محصولی که باید موجودی آن کاهش یابد.
+        int quantity, // تعداد واحدهایی که باید کم شوند.
+        CancellationToken cancellationToken)
+    {
+        // ابتدا محصول را از مخزن دریافت می‌کنیم.
+        var product = await repository.GetByIdAsync(id, cancellationToken);
+
+        // اگر محصول پیدا نشد، نتیجه خالی برمی‌گردانیم.
+        if (product is null)
+            return null;
+
+        // قانون کاهش موجودی در Domain بررسی می‌شود؛ موجودی منفی مجاز نیست.
+        product.DecreaseStock(quantity);
+
+        // موجودی جدید را در دیتابیس ذخیره می‌کنیم.
+        await repository.SaveChangesAsync(cancellationToken);
+
+        // اطلاعات به‌روز محصول را به شکل پاسخ برمی‌گردانیم.
+        return Map(product);
+    }
+
     // این تابع کمکی، موجودیت Domain را به مدل خروجی API تبدیل می‌کند.
     private static ProductResponse Map(Product product) =>
         new(product.Id, product.Name, product.Description, product.Price,
