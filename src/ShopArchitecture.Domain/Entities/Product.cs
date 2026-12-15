@@ -72,6 +72,36 @@ public sealed class Product
         Stock = stock;
     }
 
+    // این متد مقدار مشخصی به موجودی فعلی محصول اضافه می‌کند.
+    public void IncreaseStock(int quantity)
+    {
+        // افزایش موجودی با عدد صفر یا منفی مجاز نیست.
+        if (quantity <= 0)
+            throw new ArgumentOutOfRangeException(nameof(quantity), "مقدار افزایش موجودی باید بیشتر از صفر باشد.");
+
+        // از سرریز عدد صحیح هنگام افزایش موجودی جلوگیری می‌کنیم.
+        if (quantity > int.MaxValue - Stock)
+            throw new ArgumentOutOfRangeException(nameof(quantity), "مقدار موجودی بیش از محدوده مجاز است.");
+
+        // فقط پس از عبور از بررسی‌ها، موجودی را افزایش می‌دهیم.
+        Stock += quantity;
+    }
+
+    // این متد مقدار مشخصی از موجودی فعلی محصول کم می‌کند.
+    public void DecreaseStock(int quantity)
+    {
+        // کاهش موجودی با عدد صفر یا منفی مجاز نیست.
+        if (quantity <= 0)
+            throw new ArgumentOutOfRangeException(nameof(quantity), "مقدار کاهش موجودی باید بیشتر از صفر باشد.");
+
+        // اجازه نمی‌دهیم مقدار درخواستی از موجودی فعلی بیشتر باشد.
+        if (quantity > Stock)
+            throw new InvalidOperationException("موجودی محصول برای این کاهش کافی نیست.");
+
+        // پس از بررسی کافی بودن موجودی، مقدار را کم می‌کنیم.
+        Stock -= quantity;
+    }
+
     // این بخش قوانین اصلی معتبر بودن محصول را نگهداری می‌کند.
     private static void Validate(string name, decimal price, int stock)
     {
