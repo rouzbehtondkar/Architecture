@@ -48,7 +48,7 @@ public sealed class ProductService(IProductRepository repository) : IProductServ
         return products.Select(Map).ToList();
     }
 
-    // این متد اطلاعات یک محصول موجود را ویرایش می‌کند.
+    // این متد اطلاعات توصیفی و قیمت یک محصول موجود را ویرایش می‌کند.
     public async Task<ProductResponse?> UpdateAsync(
         Guid id, // شناسه محصولی که باید ویرایش شود.
         UpdateProductRequest request, // اطلاعات جدید محصول.
@@ -61,8 +61,8 @@ public sealed class ProductService(IProductRepository repository) : IProductServ
         if (product is null)
             return null;
 
-        // قوانین Domain را برای تغییر اطلاعات هم اجرا می‌کنیم.
-        product.Update(request.Name, request.Description, request.Price, request.Stock);
+        // قوانین Domain را برای تغییر نام و توضیحات و قیمت اجرا می‌کنیم.
+        product.Update(request.Name, request.Description, request.Price);
 
         // تغییرات محصول را در دیتابیس ثبت می‌کنیم.
         await repository.SaveChangesAsync(cancellationToken);
