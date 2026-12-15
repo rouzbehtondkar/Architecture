@@ -19,6 +19,13 @@
 ## قانون وابستگی
 Domain مستقل است. Application به Domain وابسته است. Infrastructure قراردادهای Application را پیاده‌سازی می‌کند. Presentation درخواست HTTP را دریافت می‌کند و وابستگی‌ها را در نقطه ورود برنامه به هم متصل می‌کند.
 
+## توضیح فایل تنظیمات
+فایل `appsettings.json` از قالب استاندارد JSON استفاده می‌کند و به همین دلیل داخل آن کامنت فارسی قرار نداده‌ایم تا فایل معتبر باقی بماند.
+- `ConnectionStrings:ShopDatabase`: آدرس و مشخصات اتصال به SQL Server.
+- `Logging:LogLevel:Default`: سطح پیش‌فرض ثبت گزارش‌ها.
+- `Logging:LogLevel:Microsoft.AspNetCore`: سطح گزارش‌های مربوط به ASP.NET Core.
+- `AllowedHosts`: میزبان‌هایی که برنامه اجازه دریافت درخواست از آن‌ها را دارد.
+
 ## اجرا
 1. SQL Server را اجرا کنید.
 2. مقدار اتصال را در `src/ShopArchitecture.Presentation/appsettings.json` یا User Secrets تنظیم کنید.
