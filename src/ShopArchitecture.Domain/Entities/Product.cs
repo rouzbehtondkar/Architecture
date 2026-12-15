@@ -45,7 +45,7 @@ public sealed class Product
             // قیمت معتبر را در محصول قرار می‌دهیم.
             Price = price,
 
-            // موجودی معتبر را در محصول قرار می‌دهیم.
+            // موجودی اولیه محصول را هنگام ساخت ثبت می‌کنیم.
             Stock = stock,
 
             // زمان فعلی را با مبنای UTC ثبت می‌کنیم.
@@ -53,11 +53,11 @@ public sealed class Product
         };
     }
 
-    // این روش اطلاعات قابل ویرایش محصول را تغییر می‌دهد.
-    public void Update(string name, string? description, decimal price, int stock)
+    // این روش فقط اطلاعات توصیفی و قیمت محصول را تغییر می‌دهد؛ موجودی مسیر جداگانه دارد.
+    public void Update(string name, string? description, decimal price)
     {
-        // قبل از تغییر اطلاعات هم باید همان قوانین رعایت شوند.
-        Validate(name, price, stock);
+        // قبل از تغییر اطلاعات، قوانین نام و قیمت را بررسی می‌کنیم.
+        ValidateDetails(name, price);
 
         // نام جدید را پس از حذف فاصله‌های اضافی ثبت می‌کنیم.
         Name = name.Trim();
@@ -67,9 +67,6 @@ public sealed class Product
 
         // قیمت جدید را جایگزین می‌کنیم.
         Price = price;
-
-        // موجودی جدید را جایگزین می‌کنیم.
-        Stock = stock;
     }
 
     // این متد مقدار مشخصی به موجودی فعلی محصول اضافه می‌کند.
@@ -102,8 +99,19 @@ public sealed class Product
         Stock -= quantity;
     }
 
-    // این بخش قوانین اصلی معتبر بودن محصول را نگهداری می‌کند.
+    // این بخش قوانین مشترک معتبر بودن نام، قیمت و موجودی اولیه محصول را نگهداری می‌کند.
     private static void Validate(string name, decimal price, int stock)
+    {
+        // قوانین نام و قیمت را بررسی می‌کنیم.
+        ValidateDetails(name, price);
+
+        // موجودی منفی معنی ندارد.
+        if (stock < 0)
+            throw new ArgumentException("موجودی نمی‌تواند منفی باشد.");
+    }
+
+    // این متد قوانین مربوط به نام و قیمت را بررسی می‌کند.
+    private static void ValidateDetails(string name, decimal price)
     {
         // نام خالی یا فقط شامل فاصله قابل قبول نیست.
         if (string.IsNullOrWhiteSpace(name))
@@ -116,10 +124,6 @@ public sealed class Product
         // قیمت صفر یا منفی برای محصول مجاز نیست.
         if (price <= 0)
             throw new ArgumentException("قیمت محصول باید بیشتر از صفر باشد.");
-
-        // موجودی منفی معنی ندارد.
-        if (stock < 0)
-            throw new ArgumentException("موجودی نمی‌تواند منفی باشد.");
     }
 
     // توضیحات خالی را به null تبدیل می‌کنیم و متن معتبر را مرتب می‌کنیم.
