@@ -1,14 +1,23 @@
-using ShopArchitecture.Application.Products;
-using ShopArchitecture.Infrastructure;
+using ShopArchitecture.Application.Products; // برای معرفی قرارداد سرویس محصولات و پیاده‌سازی آن.
+using ShopArchitecture.Infrastructure; // برای ثبت سرویس‌های زیرساخت و اتصال دیتابیس.
 
+// سازنده برنامه وب و محل جمع‌آوری تنظیمات و سرویس‌ها را ایجاد می‌کنیم.
 var builder = WebApplication.CreateBuilder(args);
 
+// قابلیت شناسایی و اجرای کنترلرهای API را فعال می‌کنیم.
 builder.Services.AddControllers();
+
+// به سیستم تزریق وابستگی می‌گوییم هرجا IProductService خواسته شد ProductService بسازد.
 builder.Services.AddScoped<IProductService, ProductService>();
+
+// تنظیمات SQL Server و پیاده‌سازی Repository را از لایه زیرساخت ثبت می‌کنیم.
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// برنامه را با سرویس‌های ثبت‌شده آماده اجرا می‌کنیم.
 var app = builder.Build();
 
+// مسیرهای تعریف‌شده در کنترلرها را به برنامه متصل می‌کنیم.
 app.MapControllers();
 
+// سرور وب را اجرا می‌کنیم و منتظر درخواست‌ها می‌مانیم.
 app.Run();
