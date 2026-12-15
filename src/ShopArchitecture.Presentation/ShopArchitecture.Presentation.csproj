@@ -1,11 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- این پروژه از نوع وب است و نقطه ورود اجرای API محسوب می‌شود. -->
   <PropertyGroup>
+    <!-- نسخه دات‌نت مورد استفاده API. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- بررسی نوع‌های قابل تهی بودن فعال است. -->
     <Nullable>enable</Nullable>
+    <!-- فضای نام‌های رایج به صورت خودکار اضافه می‌شوند. -->
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Presentation برای فراخوانی قراردادهای Application به آن ارجاع دارد. -->
     <ProjectReference Include="../ShopArchitecture.Application/ShopArchitecture.Application.csproj" />
+    <!-- Presentation در نقطه شروع برنامه، سرویس‌های Infrastructure را ثبت می‌کند. -->
     <ProjectReference Include="../ShopArchitecture.Infrastructure/ShopArchitecture.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
