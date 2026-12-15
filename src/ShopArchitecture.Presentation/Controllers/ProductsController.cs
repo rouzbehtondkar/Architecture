@@ -6,7 +6,7 @@ namespace ShopArchitecture.Presentation.Controllers;
 // این ویژگی‌ها کلاس را به عنوان کنترلر API معرفی می‌کنند و مسیر پایه را می‌سازند.
 [ApiController]
 [Route("api/[controller]")]
-// این کنترلر درخواست‌های مربوط به محصولات را دریافت و پاسخ مناسب HTTP را برمی‌گرداند.
+// این کنترلر فقط درخواست‌های مربوط به مشخصات و چرخه عمر محصولات را مدیریت می‌کند.
 public sealed class ProductsController(IProductService productService) : ControllerBase
 {
     // این مسیر با درخواست POST برای ثبت محصول اجرا می‌شود.
@@ -90,60 +90,5 @@ public sealed class ProductsController(IProductService productService) : Control
 
         // اگر حذف انجام شده باشد ۲۰۴ و در غیر این صورت ۴۰۴ برمی‌گردانیم.
         return deleted ? NoContent() : NotFound();
-    }
-
-    // این مسیر با درخواست POST تعداد مشخصی به موجودی محصول اضافه می‌کند.
-    [HttpPost("{id:guid}/inventory/increase")]
-    [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status200OK)] // پاسخ موفق شامل موجودی جدید است.
-    [ProducesResponseType(StatusCodes.Status400BadRequest)] // مقدار افزایش نامعتبر با پاسخ ۴۰۰ اعلام می‌شود.
-    [ProducesResponseType(StatusCodes.Status404NotFound)] // اگر محصول پیدا نشود پاسخ ۴۰۴ می‌دهیم.
-    public async Task<ActionResult<ProductResponse>> IncreaseStock(
-        Guid id, // شناسه محصولی که موجودی آن باید افزایش یابد.
-        AdjustStockRequest request, // تعداد واحدهایی که باید اضافه شوند.
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            // اجرای سناریوی افزایش موجودی را به Application می‌سپاریم.
-            var product = await productService.IncreaseStockAsync(id, request.Quantity, cancellationToken);
-
-            // اگر محصول پیدا نشد ۴۰۴ و در غیر این صورت اطلاعات جدید را با ۲۰۰ برمی‌گردانیم.
-            return product is null ? NotFound() : Ok(product);
-        }
-        catch (ArgumentException exception)
-        {
-            // خطای مقدار نامعتبر را به پاسخ ۴۰۰ تبدیل می‌کنیم.
-            return BadRequest(new { message = exception.Message });
-        }
-    }
-
-    // این مسیر با درخواست POST تعداد مشخصی از موجودی محصول کم می‌کند.
-    [HttpPost("{id:guid}/inventory/decrease")]
-    [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status200OK)] // پاسخ موفق شامل موجودی جدید است.
-    [ProducesResponseType(StatusCodes.Status400BadRequest)] // مقدار نامعتبر یا موجودی ناکافی با پاسخ ۴۰۰ اعلام می‌شود.
-    [ProducesResponseType(StatusCodes.Status404NotFound)] // اگر محصول پیدا نشود پاسخ ۴۰۴ می‌دهیم.
-    public async Task<ActionResult<ProductResponse>> DecreaseStock(
-        Guid id, // شناسه محصولی که موجودی آن باید کاهش یابد.
-        AdjustStockRequest request, // تعداد واحدهایی که باید کم شوند.
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            // اجرای سناریوی کاهش موجودی را به Application می‌سپاریم.
-            var product = await productService.DecreaseStockAsync(id, request.Quantity, cancellationToken);
-
-            // اگر محصول پیدا نشد ۴۰۴ و در غیر این صورت اطلاعات جدید را با ۲۰۰ برمی‌گردانیم.
-            return product is null ? NotFound() : Ok(product);
-        }
-        catch (ArgumentException exception)
-        {
-            // خطای مقدار نامعتبر را به پاسخ ۴۰۰ تبدیل می‌کنیم.
-            return BadRequest(new { message = exception.Message });
-        }
-        catch (InvalidOperationException exception)
-        {
-            // اگر موجودی کافی نباشد، پیام قانون کسب‌وکار را با پاسخ ۴۰۰ برمی‌گردانیم.
-            return BadRequest(new { message = exception.Message });
-        }
     }
 }
