@@ -1,15 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- تنظیمات ساخت کتابخانه Infrastructure. -->
   <PropertyGroup>
+    <!-- نسخه دات‌نت مورد استفاده پروژه. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- بررسی نوع‌های قابل تهی بودن فعال است. -->
     <Nullable>enable</Nullable>
+    <!-- فضای نام‌های پرکاربرد به صورت خودکار اضافه می‌شوند. -->
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <!-- زیرساخت برای ذخیره موجودیت‌ها به مدل‌های Domain نیاز دارد. -->
     <ProjectReference Include="../ShopArchitecture.Domain/ShopArchitecture.Domain.csproj" />
+    <!-- زیرساخت باید قراردادهای Repository تعریف‌شده در Application را پیاده‌سازی کند. -->
     <ProjectReference Include="../ShopArchitecture.Application/ShopArchitecture.Application.csproj" />
+    <!-- این بسته امکان اتصال EF Core به SQL Server را فراهم می‌کند. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+    <!-- این بسته ابزارهای طراحی و اجرای دستورهای Migration را فراهم می‌کند. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <!-- این وابستگی به پروژه‌های مصرف‌کننده منتقل نمی‌شود. -->
       <PrivateAssets>all</PrivateAssets>
+      <!-- مشخص می‌کند کدام بخش‌های بسته در زمان ساخت و اجرا در دسترس باشند. -->
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
