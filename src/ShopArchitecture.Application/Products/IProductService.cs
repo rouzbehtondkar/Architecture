@@ -18,4 +18,10 @@ public interface IProductService
 
     // سناریوی حذف محصول؛ مقدار true یعنی حذف انجام شده است.
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
+
+    // سناریوی افزایش موجودی؛ اگر محصول پیدا نشود null برمی‌گرداند.
+    Task<ProductResponse?> IncreaseStockAsync(Guid id, int quantity, CancellationToken cancellationToken);
+
+    // سناریوی کاهش موجودی؛ اگر محصول پیدا نشود null برمی‌گرداند.
+    Task<ProductResponse?> DecreaseStockAsync(Guid id, int quantity, CancellationToken cancellationToken);
 }
