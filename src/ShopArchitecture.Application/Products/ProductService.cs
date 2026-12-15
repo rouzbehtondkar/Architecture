@@ -2,7 +2,7 @@ using ShopArchitecture.Domain.Entities; // برای ساختن و تغییر د�
 
 namespace ShopArchitecture.Application.Products;
 
-// این کلاس مراحل اصلی عملیات محصول را مدیریت می‌کند.
+// این کلاس فقط سناریوهای مربوط به مشخصات و چرخه عمر محصول را مدیریت می‌کند.
 // قرارداد مخزن از بیرون به آن داده می‌شود؛ پس به پیاده‌سازی دیتابیس وابسته نیست.
 public sealed class ProductService(IProductRepository repository) : IProductService
 {
@@ -89,52 +89,6 @@ public sealed class ProductService(IProductRepository repository) : IProductServ
 
         // اعلام می‌کنیم حذف با موفقیت انجام شده است.
         return true;
-    }
-
-    // این متد سناریوی افزایش موجودی یک محصول را اجرا می‌کند.
-    public async Task<ProductResponse?> IncreaseStockAsync(
-        Guid id, // شناسه محصولی که باید موجودی آن افزایش یابد.
-        int quantity, // تعداد واحدهایی که باید اضافه شوند.
-        CancellationToken cancellationToken)
-    {
-        // ابتدا محصول را از مخزن دریافت می‌کنیم.
-        var product = await repository.GetByIdAsync(id, cancellationToken);
-
-        // اگر محصول پیدا نشد، نتیجه خالی برمی‌گردانیم.
-        if (product is null)
-            return null;
-
-        // قانون افزایش موجودی را در خود موجودیت محصول اجرا می‌کنیم.
-        product.IncreaseStock(quantity);
-
-        // موجودی جدید را در دیتابیس ذخیره می‌کنیم.
-        await repository.SaveChangesAsync(cancellationToken);
-
-        // اطلاعات به‌روز محصول را به شکل پاسخ برمی‌گردانیم.
-        return Map(product);
-    }
-
-    // این متد سناریوی کاهش موجودی یک محصول را اجرا می‌کند.
-    public async Task<ProductResponse?> DecreaseStockAsync(
-        Guid id, // شناسه محصولی که باید موجودی آن کاهش یابد.
-        int quantity, // تعداد واحدهایی که باید کم شوند.
-        CancellationToken cancellationToken)
-    {
-        // ابتدا محصول را از مخزن دریافت می‌کنیم.
-        var product = await repository.GetByIdAsync(id, cancellationToken);
-
-        // اگر محصول پیدا نشد، نتیجه خالی برمی‌گردانیم.
-        if (product is null)
-            return null;
-
-        // قانون کاهش موجودی در Domain بررسی می‌شود؛ موجودی منفی مجاز نیست.
-        product.DecreaseStock(quantity);
-
-        // موجودی جدید را در دیتابیس ذخیره می‌کنیم.
-        await repository.SaveChangesAsync(cancellationToken);
-
-        // اطلاعات به‌روز محصول را به شکل پاسخ برمی‌گردانیم.
-        return Map(product);
     }
 
     // این تابع کمکی، موجودیت Domain را به مدل خروجی API تبدیل می‌کند.
