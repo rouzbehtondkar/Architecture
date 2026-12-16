@@ -9,6 +9,12 @@ var builder = WebApplication.CreateBuilder(args);
 // قابلیت شناسایی و اجرای کنترلرهای API را فعال می‌کنیم.
 builder.Services.AddControllers();
 
+// اطلاعات مسیرها و عملیات API را برای مستندسازی در اختیار Swagger قرار می‌دهیم.
+builder.Services.AddEndpointsApiExplorer();
+
+// تولید فایل مستندات OpenAPI را فعال می‌کنیم.
+builder.Services.AddSwaggerGen();
+
 // به سیستم تزریق وابستگی می‌گوییم هرجا IProductService خواسته شد ProductService بسازد.
 builder.Services.AddScoped<IProductService, ProductService>();
 
@@ -24,6 +30,12 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // برنامه را با سرویس‌های ثبت‌شده آماده اجرا می‌کنیم.
 var app = builder.Build();
+
+// فایل JSON مستندات API را در مسیر /swagger/v1/swagger.json ارائه می‌کنیم.
+app.UseSwagger();
+
+// رابط گرافیکی Swagger را در مسیر /swagger فعال می‌کنیم.
+app.UseSwaggerUI();
 
 // مسیرهای تعریف‌شده در کنترلرها را به برنامه متصل می‌کنیم.
 app.MapControllers();
