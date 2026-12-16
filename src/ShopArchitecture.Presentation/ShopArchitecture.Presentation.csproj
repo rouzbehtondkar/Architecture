@@ -9,6 +9,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <!-- ابزار تولید مستندات OpenAPI و رابط کاربری Swagger را اضافه می‌کند. -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Presentation برای فراخوانی قراردادهای Application به آن ارجاع دارد. -->
     <ProjectReference Include="../ShopArchitecture.Application/ShopArchitecture.Application.csproj" />
     <!-- Presentation در نقطه شروع برنامه، سرویس‌های Infrastructure را ثبت می‌کند. -->
