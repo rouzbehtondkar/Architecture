@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore; // برای تنظیم اتصال EF Core به SQL Server.
 using Microsoft.Extensions.Configuration; // برای خواندن تنظیمات برنامه.
 using Microsoft.Extensions.DependencyInjection; // برای ثبت سرویس‌ها در مخزن تزریق وابستگی.
-using ShopArchitecture.Application.Products; // برای دسترسی به قرارداد مخزن.
+using ShopArchitecture.Application.Products; // برای دسترسی به قراردادهای محصولات و کش.
+using ShopArchitecture.Infrastructure.Caching; // برای پیاده‌سازی Redis.
 using ShopArchitecture.Infrastructure.Persistence; // برای دسترسی به پیاده‌سازی دیتابیس.
 
 namespace ShopArchitecture.Infrastructure;
@@ -9,24 +10,28 @@ namespace ShopArchitecture.Infrastructure;
 // این کلاس سرویس‌های مربوط به زیرساخت را یکجا در برنامه ثبت می‌کند.
 public static class DependencyInjection
 {
-    // این متد تنظیمات و سرویس‌های Infrastructure را به برنامه اضافه می‌کند.
     public static IServiceCollection AddInfrastructure(
-        this IServiceCollection services, // محل ثبت سرویس‌ها.
-        IConfiguration configuration) // تنظیمات خوانده‌شده از فایل‌ها و محیط اجرا.
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
-        // رشته اتصال دیتابیس را با نام ShopDatabase می‌خوانیم.
         var connectionString = configuration.GetConnectionString("ShopDatabase")
-            // اگر رشته اتصال وجود نداشت، برنامه با پیام روشن متوقف می‌شود.
             ?? throw new InvalidOperationException("Connection string 'ShopDatabase' was not found.");
 
-        // به EF Core می‌گوییم از ارائه‌دهنده SQL Server و این رشته اتصال استفاده کند.
         services.AddDbContext<ShopDbContext>(options =>
             options.UseSqlServer(connectionString));
 
-        // هر بار که در یک درخواست به قرارداد مخزن نیاز شد، ProductRepository ساخته می‌شود.
         services.AddScoped<IProductRepository, ProductRepository>();
 
-        // مجموعه سرویس‌های ثبت‌شده را برای زنجیره‌کردن تنظیمات برمی‌گردانیم.
+        // اتصال Redis و کش توزیع‌شده را ثبت می‌کنیم.
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = configuration["Redis:Configuration"] ?? "localhost:6379";
+            options.InstanceName = configuration["Redis:InstanceName"] ?? "ShopArchitecture:";
+        });
+
+        // هر درخواست از همین پیاده‌سازی برای خواندن و نوشتن کش محصولات استفاده می‌کند.
+        services.AddScoped<IProductCache, RedisProductCache>();
+
         return services;
     }
 }
