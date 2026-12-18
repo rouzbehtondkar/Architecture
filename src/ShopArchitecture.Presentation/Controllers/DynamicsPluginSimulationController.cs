@@ -1,9 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
-using ShopArchitecture.Application.Dynamics365;
+using Microsoft.AspNetCore.Mvc; // برای تعریف مسیرهای وب و تولید پاسخ‌های HTTP.
+using ShopArchitecture.Application.Dynamics365; // برای استفاده از شبیه‌ساز و مدل‌های نتیجه آن.
 
 namespace ShopArchitecture.Presentation.Controllers;
 
 // این کنترلر فقط برای آزمایش پلاگین شبیه‌سازی‌شده ساخته شده است.
+// این مسیرها یک نمونه آموزشی هستند و به سامانه واقعی Dynamics متصل نیستند.
 [ApiController]
 [Route("api/dynamics-simulation")]
 public sealed class DynamicsPluginSimulationController(
@@ -18,6 +19,7 @@ public sealed class DynamicsPluginSimulationController(
         ValidateOrderRequest request,
         CancellationToken cancellationToken)
     {
+        // شناسه محصول و تعداد سفارش را به شبیه‌ساز می‌دهیم تا رویداد را اجرا کند.
         var result = await pluginSimulator.ValidateOrderAsync(
             request.ProductId,
             request.Quantity,
@@ -31,9 +33,10 @@ public sealed class DynamicsPluginSimulationController(
         if (!result.IsSuccess)
             return BadRequest(result);
 
+        // اگر اعتبارسنجی موفق باشد، نتیجه با پاسخ ۲۰۰ برمی‌گردد.
         return Ok(result);
     }
 }
 
-// اطلاعات لازم برای شبیه‌سازی رویداد ثبت سفارش.
+// اطلاعات لازم برای شبیه‌سازی رویداد ثبت سفارش که از بدنه درخواست دریافت می‌شود.
 public sealed record ValidateOrderRequest(Guid ProductId, int Quantity);
