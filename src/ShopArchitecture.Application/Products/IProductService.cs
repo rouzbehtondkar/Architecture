@@ -1,6 +1,7 @@
 namespace ShopArchitecture.Application.Products;
 
 // این قرارداد فقط عملیات مربوط به مشخصات و چرخه عمر محصول را تعریف می‌کند.
+// کنترلر وب به این قرارداد وابسته است، نه به کلاس اجرایی ProductService.
 public interface IProductService
 {
     // سناریوی ثبت محصول و برگرداندن نتیجه ثبت‌شده.
