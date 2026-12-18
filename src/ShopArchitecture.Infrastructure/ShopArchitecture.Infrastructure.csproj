@@ -1,17 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- این پروژه جزئیات فنی ارتباط با دیتابیس و سرویس‌های بیرونی را پیاده‌سازی می‌کند. -->
   <PropertyGroup>
+    <!-- نسخه چارچوب دات‌نت مورد استفاده پروژه. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- بررسی نوع‌های قابل تهی بودن فعال است. -->
     <Nullable>enable</Nullable>
+    <!-- فضای نام‌های پرکاربرد به صورت خودکار اضافه می‌شوند. -->
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <!-- برای شناخت موجودیت‌ها و قوانین اصلی به Domain وابسته است. -->
     <ProjectReference Include="../ShopArchitecture.Domain/ShopArchitecture.Domain.csproj" />
+    <!-- برای پیاده‌سازی قراردادهای مخزن و کش به Application وابسته است. -->
     <ProjectReference Include="../ShopArchitecture.Application/ShopArchitecture.Application.csproj" />
+
+    <!-- فراهم کردن امکان ارتباط با SQL Server از طریق چارچوب داده. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+
+    <!-- ابزارهای زمان طراحی برای ساخت و مدیریت تغییرات ساختار دیتابیس. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <!-- این بسته فقط برای پروژه‌های مصرف‌کننده لازم نیست و به آن‌ها منتقل نمی‌شود. -->
       <PrivateAssets>all</PrivateAssets>
+      <!-- مشخص می‌کند کدام بخش‌های بسته در فرایند ساخت در دسترس باشند. -->
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+
+    <!-- فراهم کردن ارائه‌دهنده Redis برای پیاده‌سازی حافظه موقت توزیع‌شده. -->
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.0" />
   </ItemGroup>
 </Project>
