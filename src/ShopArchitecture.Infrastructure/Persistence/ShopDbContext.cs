@@ -1,21 +1,23 @@
-using Microsoft.EntityFrameworkCore; // ابزارهای اصلی کار با EF Core.
+using Microsoft.EntityFrameworkCore; // ابزارهای اصلی چارچوب داده.
 using ShopArchitecture.Domain.Entities; // موجودیت‌هایی که قرار است در دیتابیس ذخیره شوند.
 
 namespace ShopArchitecture.Infrastructure.Persistence;
 
-// این کلاس پل اصلی بین کد برنامه و دیتابیس در EF Core است.
+// این کلاس پل اصلی بین کد برنامه و دیتابیس در چارچوب داده است.
+// تعریف جدول‌ها و شکل ذخیره‌سازی موجودیت‌ها در این کلاس انجام می‌شود.
 public sealed class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(options)
 {
     // این ویژگی مجموعه محصولات را در مدل دیتابیس معرفی می‌کند.
+    // هر عضو این مجموعه معادل یک ردیف از جدول محصولات است.
     public DbSet<Product> Products => Set<Product>();
 
-    // این متد شکل ذخیره‌سازی موجودیت‌ها را برای EF Core مشخص می‌کند.
+    // این متد شکل ذخیره‌سازی موجودیت‌ها را برای چارچوب داده مشخص می‌کند.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         // تنظیمات مربوط به جدول محصولات را تعریف می‌کنیم.
         modelBuilder.Entity<Product>(entity =>
         {
-            // نام جدول در SQL Server برابر Products خواهد بود.
+            // نام جدول در پایگاه داده برابر Products خواهد بود.
             entity.ToTable("Products");
 
             // شناسه محصول، کلید اصلی جدول است.
