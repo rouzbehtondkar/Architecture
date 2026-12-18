@@ -1,12 +1,19 @@
 services:
+  # سرویس Redis برای نگهداری حافظه موقت محصولات.
   redis:
+    # تصویر سبک Redis نسخه ۷ بر پایه Alpine.
     image: redis:7-alpine
+    # نام ثابت کانتینر برای شناسایی آسان‌تر آن.
     container_name: shoparchitecture-redis
     ports:
+      # درگاه Redis داخل کانتینر را روی همان درگاه در ویندوز یا میزبان منتشر می‌کند.
       - "6379:6379"
+    # ذخیره‌سازی ماندگار Redis را فعال می‌کند تا داده‌ها در فایل ثبت شوند.
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
+      # پوشه داده Redis را به فضای ذخیره‌سازی پایدار متصل می‌کند.
       - redis_data:/data
 
 volumes:
+  # فضای ذخیره‌سازی مدیریت‌شده توسط Docker برای داده‌های Redis.
   redis_data:
