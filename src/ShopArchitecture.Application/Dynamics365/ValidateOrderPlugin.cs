@@ -1,9 +1,9 @@
-using ShopArchitecture.Application.Products;
+using ShopArchitecture.Application.Products; // برای خواندن اطلاعات محصول از طریق قرارداد مخزن.
 
 namespace ShopArchitecture.Application.Dynamics365;
 
 // این کلاس رفتار یک پلاگین اعتبارسنجی را پیش از ثبت سفارش شبیه‌سازی می‌کند.
-// این کلاس از SDK واقعی Dynamics استفاده نمی‌کند و برای تمرین منطق و ساختار است.
+// این کلاس از بسته و ابزار واقعی داینامیکس استفاده نمی‌کند و برای تمرین منطق و ساختار است.
 public sealed class ValidateOrderPlugin(IProductRepository productRepository) : IOrderValidationPlugin
 {
     public async Task<SimulatedPluginExecutionResult> ExecuteAsync(
@@ -11,6 +11,7 @@ public sealed class ValidateOrderPlugin(IProductRepository productRepository) : 
         CancellationToken cancellationToken)
     {
         // فقط رویداد ایجاد سفارش در مرحله پیش‌اعتبارسنجی باید توسط این پلاگین بررسی شود.
+        // سایر رویدادها یا مراحل برای این پلاگین قابل قبول نیستند.
         if (context.MessageName != "Create" ||
             context.PrimaryEntityName != "salesorder" ||
             context.Stage != DynamicsPluginStage.PreValidation)
@@ -22,7 +23,7 @@ public sealed class ValidateOrderPlugin(IProductRepository productRepository) : 
                 null);
         }
 
-        // شناسه محصول و تعداد سفارش را از پارامترهای رویداد دریافت می‌کنیم.
+        // شناسه محصول را از پارامترهای رویداد دریافت و نوع آن را بررسی می‌کنیم.
         if (!context.InputParameters.TryGetValue("productId", out var productValue) ||
             productValue is not Guid productId)
         {
@@ -30,6 +31,7 @@ public sealed class ValidateOrderPlugin(IProductRepository productRepository) : 
                 false, "شناسه محصول معتبر نیست.", "InvalidProductId", null);
         }
 
+        // تعداد سفارش را دریافت می‌کنیم و مطمئن می‌شویم عددی صحیح و بزرگ‌تر از صفر است.
         if (!context.InputParameters.TryGetValue("quantity", out var quantityValue) ||
             quantityValue is not int quantity ||
             quantity <= 0)
@@ -59,6 +61,7 @@ public sealed class ValidateOrderPlugin(IProductRepository productRepository) : 
         }
 
         // در این مرحله فقط اعتبارسنجی انجام شده و موجودی تغییر نمی‌کند.
+        // کم کردن موجودی باید در فرایند ثبت سفارش و با مدیریت تراکنش انجام شود.
         return new SimulatedPluginExecutionResult(
             true,
             "اعتبارسنجی موفق بود؛ سفارش می‌تواند وارد مرحله ثبت شود.",
