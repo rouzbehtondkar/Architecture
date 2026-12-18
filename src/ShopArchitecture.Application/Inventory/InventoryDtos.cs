@@ -1,5 +1,7 @@
 namespace ShopArchitecture.Application.Inventory;
 
+// این مدل‌ها برای دریافت درخواست تغییر موجودی و برگرداندن نتیجه آن استفاده می‌شوند.
+
 // این مدل تعداد واحدهایی را مشخص می‌کند که باید به موجودی اضافه یا از آن کم شوند.
 public sealed record AdjustStockRequest(
     int Quantity); // تعداد واحد موردنظر برای تغییر موجودی.
