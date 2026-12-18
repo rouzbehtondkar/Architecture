@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc; // ابزارهای ساخت کنترلر و پاسخ‌های HTTP.
+using Microsoft.AspNetCore.Mvc; // ابزارهای ساخت کنترلر و پاسخ‌های درخواست‌های وب.
 using ShopArchitecture.Application.Products; // برای استفاده از سرویس و مدل‌های درخواست و پاسخ.
 
 namespace ShopArchitecture.Presentation.Controllers;
@@ -7,6 +7,7 @@ namespace ShopArchitecture.Presentation.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 // این کنترلر فقط درخواست‌های مربوط به مشخصات و چرخه عمر محصولات را مدیریت می‌کند.
+// منطق کسب‌وکار در ProductService و Product قرار دارد؛ کنترلر فقط ورودی و خروجی وب را مدیریت می‌کند.
 public sealed class ProductsController(IProductService productService) : ControllerBase
 {
     // این مسیر با درخواست POST برای ثبت محصول اجرا می‌شود.
@@ -19,7 +20,7 @@ public sealed class ProductsController(IProductService productService) : Control
     {
         try
         {
-            // اجرای سناریوی ثبت را به Application می‌سپاریم.
+            // اجرای سناریوی ثبت را به لایه برنامه می‌سپاریم.
             var product = await productService.CreateAsync(request, cancellationToken);
 
             // پاسخ ۲۰۱ می‌دهیم و آدرس دریافت محصول ساخته‌شده را هم اعلام می‌کنیم.
@@ -66,7 +67,7 @@ public sealed class ProductsController(IProductService productService) : Control
     {
         try
         {
-            // اجرای سناریوی ویرایش را به Application می‌سپاریم.
+            // اجرای سناریوی ویرایش را به سرویس می‌سپاریم.
             var product = await productService.UpdateAsync(id, request, cancellationToken);
 
             // اگر محصول پیدا نشد ۴۰۴ و اگر پیدا شد ۲۰۰ برمی‌گردانیم.
