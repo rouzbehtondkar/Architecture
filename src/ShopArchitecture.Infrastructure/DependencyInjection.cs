@@ -1,9 +1,11 @@
-using Microsoft.EntityFrameworkCore; // برای پیکربندی اتصال پایگاه داده با کمک چارچوب داده.
-using Microsoft.Extensions.Configuration; // برای خواندن مقادیر فایل‌های تنظیمات.
-using Microsoft.Extensions.DependencyInjection; // برای ثبت و ساخت خودکار وابستگی‌های برنامه.
-using ShopArchitecture.Application.Products; // برای دسترسی به قراردادهای مخزن و کش.
-using ShopArchitecture.Infrastructure.Caching; // برای دسترسی به پیاده‌سازی کش با Redis.
-using ShopArchitecture.Infrastructure.Persistence; // برای دسترسی به پیاده‌سازی ارتباط با دیتابیس.
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using ShopArchitecture.Application.Messaging;
+using ShopArchitecture.Application.Products;
+using ShopArchitecture.Infrastructure.Caching;
+using ShopArchitecture.Infrastructure.Messaging;
+using ShopArchitecture.Infrastructure.Persistence;
 
 namespace ShopArchitecture.Infrastructure;
 
@@ -16,7 +18,6 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         // رشته اتصال دیتابیس از تنظیمات خوانده می‌شود.
-        // اگر وجود نداشته باشد، برنامه با خطای روشن متوقف می‌شود تا تنظیم ناقص پنهان نماند.
         var connectionString = configuration.GetConnectionString("ShopDatabase")
             ?? throw new InvalidOperationException("Connection string 'ShopDatabase' was not found.");
 
@@ -30,16 +31,43 @@ public static class DependencyInjection
         // سرویس حافظه موقت توزیع‌شده را با ارائه‌دهنده Redis ثبت می‌کنیم.
         services.AddStackExchangeRedisCache(options =>
         {
-            // نشانی Redis از تنظیمات خوانده می‌شود؛ در نبود مقدار، نشانی محلی استفاده می‌شود.
             options.Configuration = configuration["Redis:Configuration"] ?? "localhost:6379";
-
-            // این پیشوند به کلیدهای ذخیره‌شده اضافه می‌شود تا کلیدهای این برنامه از برنامه‌های دیگر جدا باشند.
             options.InstanceName = configuration["Redis:InstanceName"] ?? "ShopArchitecture:";
         });
 
         // قرارداد کش به پیاده‌سازی Redis متصل می‌شود.
-        // سرویس‌های لایه برنامه فقط IProductCache را درخواست می‌کنند و از نوع واقعی پیاده‌سازی خبر ندارند.
         services.AddScoped<IProductCache, RedisProductCache>();
+
+        // تنظیمات RabbitMQ از فایل تنظیمات خوانده می‌شوند.
+        var rabbitMqOptions = new RabbitMqOptions
+        {
+            HostName = configuration["RabbitMq:HostName"] ?? "localhost",
+            Port = int.TryParse(configuration["RabbitMq:Port"], out var port) ? port : 5672,
+            UserName = configuration["RabbitMq:UserName"] ?? "guest",
+            Password = configuration["RabbitMq:Password"] ?? "guest",
+            VirtualHost = configuration["RabbitMq:VirtualHost"] ?? "/",
+            ExchangeName = configuration["RabbitMq:ExchangeName"] ?? "shop.events",
+            ProductStockDecreasedQueue = configuration["RabbitMq:ProductStockDecreasedQueue"]
+                ?? "shop.product-stock-decreased",
+            Enabled = bool.TryParse(configuration["RabbitMq:Enabled"], out var enabled) && enabled
+        };
+
+        // تنظیمات به صورت مشترک در اختیار فرستنده و مصرف‌کننده قرار می‌گیرد.
+        services.AddSingleton(rabbitMqOptions);
+
+        if (rabbitMqOptions.Enabled)
+        {
+            // در حالت فعال، پیاده‌سازی واقعی فرستنده ثبت می‌شود.
+            services.AddSingleton<IEventPublisher, RabbitMqEventPublisher>();
+
+            // مصرف‌کننده به صورت سرویس پس‌زمینه با شروع برنامه اجرا می‌شود.
+            services.AddHostedService<ProductStockDecreasedConsumer>();
+        }
+        else
+        {
+            // در حالت غیرفعال، برنامه بدون نیاز به اجرای RabbitMQ نیز بالا می‌آید.
+            services.AddSingleton<IEventPublisher, DisabledEventPublisher>();
+        }
 
         return services;
     }

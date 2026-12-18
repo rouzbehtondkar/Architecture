@@ -1,4 +1,6 @@
-using ShopArchitecture.Application.Products; // برای استفاده از قراردادهای مخزن و کش محصولات.
+using ShopArchitecture.Application.Inventory.Events;
+using ShopArchitecture.Application.Messaging;
+using ShopArchitecture.Application.Products;
 
 namespace ShopArchitecture.Application.Inventory;
 
@@ -6,7 +8,8 @@ namespace ShopArchitecture.Application.Inventory;
 // قوانین اصلی معتبر بودن تغییر موجودی در خود موجودیت محصول در لایه دامنه قرار دارند.
 public sealed class InventoryService(
     IProductRepository productRepository,
-    IProductCache productCache) : IInventoryService
+    IProductCache productCache,
+    IEventPublisher eventPublisher) : IInventoryService
 {
     // تعداد موجودی محصول را افزایش می‌دهد.
     public async Task<InventoryResponse?> IncreaseStockAsync(
@@ -17,7 +20,7 @@ public sealed class InventoryService(
         // محصول را از دیتابیس پیدا می‌کنیم.
         var product = await productRepository.GetByIdAsync(productId, cancellationToken);
         if (product is null)
-            return null; // شناسه واردشده متعلق به محصولی نیست.
+            return null;
 
         // افزایش موجودی از طریق متد دامنه انجام می‌شود تا قواعد کسب‌وکار رعایت شوند.
         product.IncreaseStock(quantity);
@@ -39,14 +42,29 @@ public sealed class InventoryService(
         // محصول را از دیتابیس پیدا می‌کنیم.
         var product = await productRepository.GetByIdAsync(productId, cancellationToken);
         if (product is null)
-            return null; // محصول موردنظر پیدا نشد.
+            return null;
 
-        // کاهش موجودی در دامنه انجام می‌شود؛ برای نمونه، منفی شدن موجودی باید همان‌جا کنترل شود.
+        // موجودی قبلی را برای قرار دادن در پیام رویداد نگه می‌داریم.
+        var previousStock = product.Stock;
+
+        // کاهش موجودی در دامنه انجام می‌شود؛ منفی شدن موجودی همان‌جا کنترل می‌شود.
         product.DecreaseStock(quantity);
         await productRepository.SaveChangesAsync(cancellationToken);
 
         // کش جزئیات و فهرست محصولات را پاک می‌کنیم تا موجودی قبلی نمایش داده نشود.
         await InvalidateProductCacheAsync(productId, cancellationToken);
+
+        // پس از ذخیره تغییر در دیتابیس، رویداد کاهش موجودی را منتشر می‌کنیم.
+        // اگر RabbitMQ غیرفعال باشد، پیاده‌سازی جایگزین فقط رویداد را نادیده می‌گیرد.
+        await eventPublisher.PublishAsync(
+            new ProductStockDecreasedEvent(
+                product.Id,
+                product.Name,
+                quantity,
+                previousStock,
+                product.Stock,
+                DateTime.UtcNow),
+            cancellationToken);
 
         return new InventoryResponse(product.Id, product.Name, product.Stock);
     }

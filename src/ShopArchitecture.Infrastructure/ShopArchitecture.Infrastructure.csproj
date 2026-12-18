@@ -19,13 +19,18 @@
 
     <!-- ابزارهای زمان طراحی برای ساخت و مدیریت تغییرات ساختار دیتابیس. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
-      <!-- این بسته فقط برای پروژه‌های مصرف‌کننده لازم نیست و به آن‌ها منتقل نمی‌شود. -->
       <PrivateAssets>all</PrivateAssets>
-      <!-- مشخص می‌کند کدام بخش‌های بسته در فرایند ساخت در دسترس باشند. -->
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
 
     <!-- فراهم کردن ارائه‌دهنده Redis برای پیاده‌سازی حافظه موقت توزیع‌شده. -->
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.0" />
+
+    <!-- کتابخانه رسمی ارتباط با RabbitMQ. -->
+    <PackageReference Include="RabbitMQ.Client" Version="7.1.2" />
+
+    <!-- برای ساخت سرویس پس‌زمینه و ثبت گزارش‌های مصرف‌کننده. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
   </ItemGroup>
 </Project>
