@@ -1,9 +1,10 @@
-using Microsoft.AspNetCore.Mvc; // ابزارهای ساخت کنترلر و پاسخ‌های HTTP.
+using Microsoft.AspNetCore.Mvc; // ابزارهای ساخت کنترلر و پاسخ‌های درخواست‌های وب.
 using ShopArchitecture.Application.Inventory; // برای استفاده از سرویس و مدل‌های مدیریت موجودی.
 
 namespace ShopArchitecture.Presentation.Controllers;
 
 // این کنترلر فقط درخواست‌های مربوط به موجودی محصولات را دریافت می‌کند.
+// مسیرها زیر آدرس هر محصول قرار گرفته‌اند تا مشخص باشد موجودی کدام محصول تغییر می‌کند.
 [ApiController]
 [Route("api/products/{productId:guid}/inventory")]
 public sealed class InventoryController(IInventoryService inventoryService) : ControllerBase
